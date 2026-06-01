@@ -53,7 +53,9 @@ with st.sidebar:
 # Load Model
 @st.cache_resource
 def load_my_model():
-    return tf.keras.models.load_model('lung_model.h5')
+    current_dir = os.path.dirname(__file__)
+    model_path = os.path.join(current_dir, 'lung_model.h5')
+    return tf.keras.models.load_model(model_path, compile=False)
 
 # --- PAGE 1: HOME ---
 if selection == "🏠 Home":
@@ -90,7 +92,7 @@ elif selection == "🔬 REAL_TIME_SIMULATION":
 
         c1, c2 = st.columns([1, 1])
         with c1:
-            st.image(image, caption='Scan Input', use_container_width=True)
+            st.image(image, caption='Scan Input', use_column_width=True)
 
         with c2:
             st.markdown("### AI Diagnostic Output")
