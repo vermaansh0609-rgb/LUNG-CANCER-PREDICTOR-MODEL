@@ -54,20 +54,21 @@ with st.sidebar:
 @st.cache_resource
 def load_my_model():
     import os
+    import urllib.request
+    
     model_path = 'lung_model.h5'
     
-    # Check if the file exists and isn't a tiny GitHub text pointer
+    # PASTE YOUR COPIED RELEASE LINK BETWEEN THE QUOTES BELOW!
+    release_url = "https://github.com/vermaansh0609-rgb/LUNG-CANCER-PREDICTOR-MODEL/releases/download/v1.0.0/lung_model.h5"
+
+    # If the file doesn't exist locally or is a broken 1KB text placeholder, download the real binary
     if not os.path.exists(model_path) or os.path.getsize(model_path) < 1000000:
-        return None  # Do not crash the app! Return None instead.
+        with st.spinner("Initializing AI parameters... This takes a moment on first load."):
+            urllib.request.urlretrieve(release_url, model_path)
         
-    try:
-        return tf.keras.models.load_model(model_path, compile=False)
-    except Exception:
-        return None
+    return tf.keras.models.load_model(model_path, compile=False)
 
-# Try loading the model safely
 model = load_my_model()
-
 # --- PAGE 1: HOME ---
 if selection == "🏠 Home":
     st.title("🫁 LUNG CANCER DETECTOR")
