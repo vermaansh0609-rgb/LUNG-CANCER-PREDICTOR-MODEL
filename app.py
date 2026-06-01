@@ -97,13 +97,13 @@ elif selection == "🔬 REAL_TIME_SIMULATION":
 
     # Text here will now be white inside a blue box
     uploaded_file = st.file_uploader("Upload Scan", type=["jpg", "png", "jpeg"])
-if uploaded_file:
+# Safe check to see if the variable exists across all your sub-pages
+    if 'uploaded_file' in locals() and uploaded_file is not None:
         model = load_my_model()
         image = Image.open(uploaded_file).convert('RGB')
 
         c1, c2 = st.columns([1, 1])
         with c1:
-            # Handles both older and newer Streamlit image layout variants smoothly
             try:
                 st.image(image, caption='Scan Input', use_container_width=True)
             except TypeError:
@@ -112,11 +112,9 @@ if uploaded_file:
         with c2:
             st.markdown("### AI Diagnostic Output")
             
-            # SAFE CHECK: If the model failed to load, display a clean alert
             if model is None:
                 st.error("⚠️ The AI model file is missing or corrupted on GitHub. Please re-upload your 'lung_model.h5' using GitHub Desktop.")
             else:
-                # If the model is loaded perfectly, run the prediction like normal
                 img = image.resize((160, 160))
                 img_array = np.array(img) / 255.0
                 prediction = model.predict(np.expand_dims(img_array, axis=0))[0][0]
