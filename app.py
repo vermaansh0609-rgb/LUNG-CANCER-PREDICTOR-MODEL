@@ -53,9 +53,17 @@ with st.sidebar:
 # Load Model
 @st.cache_resource
 def load_my_model():
-    current_dir = os.path.dirname(__file__)
-    model_path = os.path.join(current_dir, 'lung_model.h5')
+    import os
+    
+    # Look for the file directly in the application's root directory
+    model_path = 'lung_model.h5'
+    
+    if not os.path.exists(model_path):
+        raise FileNotFoundError(f"Could not find {model_path} in the root directory.")
+        
     return tf.keras.models.load_model(model_path, compile=False)
+
+model = load_my_model()
 
 # --- PAGE 1: HOME ---
 if selection == "🏠 Home":
