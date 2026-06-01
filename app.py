@@ -96,8 +96,7 @@ elif selection == "🔬 REAL_TIME_SIMULATION":
 
     # Text here will now be white inside a blue box
     uploaded_file = st.file_uploader("Upload Scan", type=["jpg", "png", "jpeg"])
-
-   if uploaded_file:
+if uploaded_file:
         model = load_my_model()
         image = Image.open(uploaded_file).convert('RGB')
 
