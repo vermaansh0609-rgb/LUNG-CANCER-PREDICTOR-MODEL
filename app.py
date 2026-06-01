@@ -54,15 +54,18 @@ with st.sidebar:
 @st.cache_resource
 def load_my_model():
     import os
-    
-    # Look for the file directly in the application's root directory
     model_path = 'lung_model.h5'
     
-    if not os.path.exists(model_path):
-        raise FileNotFoundError(f"Could not find {model_path} in the root directory.")
+    # Check if the file exists and isn't a tiny GitHub text pointer
+    if not os.path.exists(model_path) or os.path.getsize(model_path) < 1000000:
+        return None  # Do not crash the app! Return None instead.
         
-    return tf.keras.models.load_model(model_path, compile=False)
+    try:
+        return tf.keras.models.load_model(model_path, compile=False)
+    except Exception:
+        return None
 
+# Try loading the model safely
 model = load_my_model()
 
 # --- PAGE 1: HOME ---
@@ -94,29 +97,39 @@ elif selection == "🔬 REAL_TIME_SIMULATION":
     # Text here will now be white inside a blue box
     uploaded_file = st.file_uploader("Upload Scan", type=["jpg", "png", "jpeg"])
 
-    if uploaded_file:
+   if uploaded_file:
         model = load_my_model()
         image = Image.open(uploaded_file).convert('RGB')
 
         c1, c2 = st.columns([1, 1])
         with c1:
-            st.image(image, caption='Scan Input', use_column_width=True)
+            # Handles both older and newer Streamlit image layout variants smoothly
+            try:
+                st.image(image, caption='Scan Input', use_container_width=True)
+            except TypeError:
+                st.image(image, caption='Scan Input', use_column_width=True)
 
         with c2:
             st.markdown("### AI Diagnostic Output")
-            img = image.resize((160, 160))
-            img_array = np.array(img) / 255.0
-            prediction = model.predict(np.expand_dims(img_array, axis=0))[0][0]
-
-            st.divider()
-            if prediction > 0.5:
-                st.error("### Result: **CANCEROUS**")
-                st.write(f"**Confidence:** {prediction*100:.2f}%")
-                st.progress(int(prediction * 100))
+            
+            # SAFE CHECK: If the model failed to load, display a clean alert
+            if model is None:
+                st.error("⚠️ The AI model file is missing or corrupted on GitHub. Please re-upload your 'lung_model.h5' using GitHub Desktop.")
             else:
-                st.success("### Result: **NON-CANCEROUS**")
-                st.write(f"**Confidence:** {(1-prediction)*100:.2f}%")
-                st.progress(int((1 - prediction) * 100))
+                # If the model is loaded perfectly, run the prediction like normal
+                img = image.resize((160, 160))
+                img_array = np.array(img) / 255.0
+                prediction = model.predict(np.expand_dims(img_array, axis=0))[0][0]
+
+                st.divider()
+                if prediction > 0.5:
+                    st.error("### Result: **CANCEROUS**")
+                    st.write(f"**Confidence:** {prediction*100:.2f}%")
+                    st.progress(int(prediction * 100))
+                else:
+                    st.success("### Result: **NON-CANCEROUS**")
+                    st.write(f"**Confidence:** {(1-prediction)*100:.2f}%")
+                    st.progress(int((1 - prediction) * 100))
 
 # --- PAGE 3: PERFORMANCE ANALYSIS ---
 elif selection == "📊 Performance Analysis":
