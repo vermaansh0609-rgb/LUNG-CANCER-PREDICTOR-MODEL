@@ -143,7 +143,11 @@ elif selection == "📊 Performance Analysis":
     with col_b:
         st.subheader("Confusion Matrix")
         if os.path.exists("confusion_matrix.png"):
+            # Safeguard the Confusion Matrix layout for all Streamlit versions
+        try:
             st.image("confusion_matrix.png", use_container_width=True)
+        except TypeError:
+            st.image("confusion_matrix.png", use_column_width=True)
 
         st.divider()
         st.markdown("""
