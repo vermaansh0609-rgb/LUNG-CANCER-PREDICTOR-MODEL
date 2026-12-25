@@ -166,6 +166,6 @@ elif selection == "👥 Research Team":
 
     st.divider()
     st.markdown("### 👨‍💻 Research Team")
-    team = ["**ANSH VERMA**", "**ARGHYA PARAMANIK**", "**BISHAL DUTTA**", "**ADRIJA SARKAR**", "**RANJINI MAJUMDER**"]
+    team = ["**ANSH VERMA**", "**ADRIJA SARKAR**", "**ARGHYA PARAMANIK**", "**BISHAL DUTTA**"]
     for m in team:
         st.markdown(f"🔹 {m}")
